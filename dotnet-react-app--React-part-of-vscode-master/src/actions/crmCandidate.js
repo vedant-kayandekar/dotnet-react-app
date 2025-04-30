@@ -1,24 +1,68 @@
+// actions/ crmCandidate.js
 import api from "./api";
 
 export const ACTION_TYPES = {
-    CREATE : 'CREATE',
-    UPDATE : 'UPDATE',
-    DELETE : 'DELETE',
-    FETCH_ALL : 'FETCH_ALL',
-}
+    CREATE: 'CREATE',
+    UPDATE: 'UPDATE',
+    DELETE: 'DELETE',
+    FETCH_ALL: 'FETCH_ALL',
+};
 
-export const fetchAll = () => dispatch => {
-    // get api requets.
-    api.crmCandidate().fetchAll()
-    .then(
-        response => {
-            console.log(response);
-            dispatch({                           // dispatch jayega reducer kr pass jayega crmCandidate.js mai
-                type:ACTION_TYPES.FETCH_ALL,
-                payload:response.data,
-            })
-        }
-    )
-    .catch(err => console.log(err))
-    
-}
+const formatData = (data) => ({
+    ...data,
+    age: parseInt(data.age ?? 0, 10), // Ensuring age is a number
+});
+
+export const fetchAll = () => async (dispatch) => {
+    try {
+        const response = await api.crmCandidate().fetchAll();
+        dispatch({
+            type: ACTION_TYPES.FETCH_ALL,
+            payload: response.data,
+        });
+    } catch (error) {
+        console.error("Error fetching candidates:", error.response?.data || error.message);
+    }
+};
+
+export const create = (data, onSuccess) => async (dispatch) => {
+    try {
+        const formattedData = formatData(data);
+        console.log("Sending Data to API:", formattedData); // Debugging Log
+        const response = await api.crmCandidate().create(formattedData);
+        dispatch({
+            type: ACTION_TYPES.CREATE,
+            payload: response.data,
+        });
+        onSuccess();
+    } catch (error) {
+        console.error("Error creating candidate:", error.response?.data || error.message);
+    }
+};
+
+export const update = (id, data, onSuccess) => async (dispatch) => {
+    try {
+        const formattedData = formatData(data);
+        const response = await api.crmCandidate().update(id, formattedData);
+        dispatch({
+            type: ACTION_TYPES.UPDATE,
+            payload: { id, ...formattedData },
+        });
+        onSuccess();
+    } catch (error) {
+        console.error("Error updating candidate:", error.response?.data || error.message);
+    }
+};
+
+export const Delete = (id, onSuccess) => async (dispatch) => {
+    try {
+        await api.crmCandidate().delete(id);
+        dispatch({
+            type: ACTION_TYPES.DELETE,
+            payload: id,
+        });
+        onSuccess();
+    } catch (error) {
+        console.error("Error deleting candidate:", error.response?.data || error.message);
+    }
+};

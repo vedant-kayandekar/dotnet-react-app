@@ -27,7 +27,7 @@ namespace Crm_CRUD.Controllers
             return await _context.CrmCandidate.ToListAsync();
         }
 
-        // GET: api/CrmCandidates/5
+        // GET: api/CrmCandidates/55
         [HttpGet("{id}")]
         public async Task<ActionResult<CrmCandidate>> GetCrmCandidate(int id)
         {

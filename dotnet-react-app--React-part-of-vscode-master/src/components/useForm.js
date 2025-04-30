@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+//components / useForm.js
+import { useState } from "react";
 
-const useForm = (initialFieldValues, validate) => {
+const useForm = (initialFieldValues, validate, setCurrentId) => {
     const [values, setValues] = useState(initialFieldValues)
     const [errors, setErrors] = useState({})
 
@@ -8,18 +9,28 @@ const useForm = (initialFieldValues, validate) => {
 
     const handleInputChange = e => {
         const { name, value } = e.target
+        const fieldValue = {[name]: value}
         setValues({
             ...values,
-            [name]: value
+            ...fieldValue
         })
+        validate(fieldValue)
     }
-    
+
+    const resetForm = () => {
+        setValues({
+          ...initialFieldValues
+        });
+        setErrors({});
+      };
+
     return {
         values,
         setValues,
         errors,
         setErrors,
-        handleInputChange
+        handleInputChange,
+        resetForm
     };
 }
 
