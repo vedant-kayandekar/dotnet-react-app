@@ -1,4 +1,4 @@
-﻿using System;
+﻿ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Crm_CRUD.Models;
+using Microsoft.Extensions.Hosting;
 
 namespace Crm_CRUD.Controllers
 {
@@ -14,11 +15,13 @@ namespace Crm_CRUD.Controllers
     public class CrmCandidatesController : ControllerBase
     {
         private readonly CrmDBContext _context;
+		private readonly IWebHostEnvironment _hostEnvironment;
 
-        public CrmCandidatesController(CrmDBContext context)
+		public CrmCandidatesController(CrmDBContext context, IWebHostEnvironment hostEnvironment)
         {
             _context = context;
-        }
+			_hostEnvironment = hostEnvironment;
+		}
 
         // GET: api/CrmCandidates
         [HttpGet]
@@ -72,19 +75,20 @@ namespace Crm_CRUD.Controllers
             return NoContent();
         }
 
-        // POST: api/CrmCandidates
-        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-        [HttpPost]
-        public async Task<ActionResult<CrmCandidate>> PostCrmCandidate(CrmCandidate crmCandidate)
-        {
-            _context.CrmCandidate.Add(crmCandidate);
-            await _context.SaveChangesAsync();
+		// POST: api/CrmCandidates
+		// To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+		[HttpPost]
+		public async Task<ActionResult<CrmCandidate>> PostCrmCandidate([FromForm] CrmCandidate crmCandidate)
+		{
+			crmCandidate.ImageName = await SaveImage(crmCandidate.ImageFile);
+			_context.CrmCandidate.Add(crmCandidate);
+			await _context.SaveChangesAsync();
 
-            return CreatedAtAction("GetCrmCandidate", new { id = crmCandidate.Id }, crmCandidate);
-        }
+			return StatusCode(201);
+		}
 
-        // DELETE: api/CrmCandidates/5
-        [HttpDelete("{id}")]
+		// DELETE: api/CrmCandidates/5
+		[HttpDelete("{id}")]
         public async Task<IActionResult> DeleteCrmCandidate(int id)
         {
             var crmCandidate = await _context.CrmCandidate.FindAsync(id);
@@ -103,5 +107,18 @@ namespace Crm_CRUD.Controllers
         {
             return _context.CrmCandidate.Any(e => e.Id == id);
         }
-    }
+
+		[NonAction]
+		public async Task<string> SaveImage(IFormFile imageFile)
+		{
+			string imageName = new string(Path.GetFileNameWithoutExtension(imageFile.FileName).Take(10).ToArray()).Replace(' ', '-');
+			imageName += DateTime.Now.ToString("yymmssfff") + Path.GetExtension(imageFile.FileName);
+			var imagePath = Path.Combine(_hostEnvironment.ContentRootPath, "Images", imageName);
+			using (var stream = new FileStream(imagePath, FileMode.Create))
+			{
+				await imageFile.CopyToAsync(stream);
+			}
+			return imageName;
+		}
+	}
 }

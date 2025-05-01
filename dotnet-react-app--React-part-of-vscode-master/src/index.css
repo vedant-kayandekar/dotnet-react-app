@@ -1,3 +1,9 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+.invalid-field{
+    border-color: red;
+    color: red;
+    background-color: white;
+}

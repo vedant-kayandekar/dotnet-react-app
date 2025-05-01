@@ -15,6 +15,8 @@ const Root = styled('form')(({ theme }) => ({
   },
 }));
 
+const defaultImageSrc = "/images/default.jpg";
+
 const initialFieldValues = {
   firstName: '',
   email: '',
@@ -24,6 +26,9 @@ const initialFieldValues = {
   city: '',
   state: '',
   zipcode: '',
+  imageName: '',
+  imageSrc: defaultImageSrc,
+  imageFile: null,
   createdAt: new Date().toISOString(),
 };
 
@@ -65,7 +70,10 @@ const CrmCandidateForm = (props) => {
     if ("state" in fieldValues) {
       temp.state = fieldValues.state ? "" : "State is required.";
     }
-  
+    if ("imageSrc" in fieldValues) {
+      temp.imageSrc = fieldValues.imageSrc ? "" : "State is required.";
+    }
+
     if ("zipcode" in fieldValues) {
       temp.zipcode = /^[0-9]{6}$/.test(fieldValues.zipcode)
         ? ""
@@ -104,22 +112,36 @@ const CrmCandidateForm = (props) => {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (validate()) {
-      const newCandidate = { ...values, createdAt: new Date().toISOString() };
+      const formData = new FormData();
+      formData.append('firstName', values.firstName);
+      formData.append('email', values.email);
+      formData.append('phone', values.phone);
+      formData.append('age', values.age);
+      formData.append('address', values.address);
+      formData.append('city', values.city);
+      formData.append('state', values.state);
+      formData.append('zipcode', values.zipcode);
+      formData.append('createdAt', values.createdAt);
+      formData.append('imageName', values.imageName);
+  
+      if (values.imageFile) {
+        formData.append('imageFile', values.imageFile);
+      }
   
       if (props.currentId === 0) {
-        // Creates a new candidate heyyyyyy
-        props.createCrmCandidate(newCandidate, () => {
+        props.createCrmCandidate(formData, () => {
           window.alert("Inserted successfully!");
           resetForm();
         });
       } else {
-        // Calls handleUpdate explicitly
-        handleUpdate(newCandidate);
+        props.updateCrmCandidate(props.currentId, formData, () => {
+          window.alert("Updated successfully.");
+          resetForm();
+        });
       }
-    } else {
-      window.alert("Validation failed. Please check the form.");
     }
   };
+  
   useEffect(() => {
     if (props.currentId !== 0) {
       setValues({
@@ -129,6 +151,30 @@ const CrmCandidateForm = (props) => {
     }
 
   }, [props.currentId])
+
+  const showPreview = e =>{
+    if(e.target.files && e.target.files[0]){
+      let imageFile = e.target.files[0];
+      const reader = new FileReader();
+      reader.onload = x=>{
+        setValues({
+          ...values,
+          imageFile,
+          imageSrc : x.target.result
+        })
+      }
+      reader.readAsDataURL(imageFile)
+    }
+    else{
+      setValues({
+        ...values,
+        imageFile:null,
+        imageSrc: defaultImageSrc
+      })
+    }
+  }
+
+  const applyErrorClass = field => ((field in errors && errors[field]===false)?'invalid-field':'')
 
   return (
     <form autoComplete="off" noValidate onSubmit={handleSubmit} className="bg-white p-6 rounded-lg shadow-md max-w-5xl mx-auto">
@@ -243,6 +289,15 @@ const CrmCandidateForm = (props) => {
             InputProps={{ readOnly: true }}
           />
         </Grid>
+        <div className="card">
+                    <img src={values.imageSrc} className="card-img-top" />
+                    <div className="card-body">
+                        <div className="form-group">
+                            <input type="file" accept="image/*" className={"form-control-file"+applyErrorClass('imageSrc')}
+                                onChange={showPreview} id="image-uploader" />
+                        </div>
+                    </div>
+                </div>
         <Grid item xs={12}>
           <div className="flex gap-4">
             <Button variant="contained" color="primary" type="submit">

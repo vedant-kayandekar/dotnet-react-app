@@ -32,5 +32,12 @@ namespace Crm_CRUD.Models
 		public string Zipcode { get; set; }
 
 		public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+		[Column(TypeName = "nvarchar(100)")]
+		public string ImageName { get; set; }
+		
+		[NotMapped]
+		public IFormFile ImageFile { get; set; }
+
 	}
 }
