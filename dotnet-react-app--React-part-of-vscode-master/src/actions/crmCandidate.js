@@ -20,6 +20,8 @@ export const fetchAll = () => async (dispatch) => {
             type: ACTION_TYPES.FETCH_ALL,
             payload: response.data,
         });
+        console.log("Fetched candidates:", response.data);
+
     } catch (error) {
         console.error("Error fetching candidates:", error.response?.data || error.message);
     }
@@ -35,6 +37,7 @@ export const create = (data, onSuccess) => async (dispatch) => {
             payload: response.data,
         });
         onSuccess();
+        dispatch(fetchAll())
     } catch (error) {
         console.error("Error creating candidate:", error.response?.data || error.message);
     }
@@ -42,8 +45,8 @@ export const create = (data, onSuccess) => async (dispatch) => {
 
 export const update = (id, data, onSuccess) => async (dispatch) => {
     try {
-        const formattedData = formatData(data);
-        const response = await api.crmCandidate().update(id, formattedData);
+        const formattedData = formatData(data); // this should include imageSrc
+        const response = await api.crmCandidate().update(id, formattedData); // sends JSON
         dispatch({
             type: ACTION_TYPES.UPDATE,
             payload: { id, ...formattedData },
@@ -53,6 +56,7 @@ export const update = (id, data, onSuccess) => async (dispatch) => {
         console.error("Error updating candidate:", error.response?.data || error.message);
     }
 };
+
 
 export const Delete = (id, onSuccess) => async (dispatch) => {
     try {

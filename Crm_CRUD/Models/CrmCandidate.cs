@@ -39,5 +39,7 @@ namespace Crm_CRUD.Models
 		[NotMapped]
 		public IFormFile ImageFile { get; set; }
 
+		[NotMapped]
+		public string ImageSrc { get; set; }
 	}
 }

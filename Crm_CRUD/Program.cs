@@ -31,6 +31,13 @@ if (app.Environment.IsDevelopment())
 // Use CORS middleware
 app.UseCors("AllowSpecificOrigin");
 
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(
+        Path.Combine(Directory.GetCurrentDirectory(), "Images")),
+    RequestPath = "/Images"
+});
+
 app.UseAuthorization();
 
 app.MapControllers();
